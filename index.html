@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kenma Themed Message Card</title>
+    <style>
+        /* Global & Background Settings */
+        body { 
+            margin: 0; 
+            height: 100vh; 
+            background: url('download (2).jpg') no-repeat center center/cover;
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Dark overlay for background readability */
+        body::before {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(20, 20, 20, 0.65);
+            z-index: 0;
+            top: 0;
+            left: 0;
+        }
+
+        /* Kenma / Nekoma Themed Intro Overlay */
+        .overlay { 
+            position: fixed; 
+            top: 0;
+            left: 0;
+            width: 100%; 
+            height: 100%; 
+            z-index: 100;
+            background: linear-gradient(135deg, #1e272e 30%, #b21e29 100%);
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center;
+            text-align: center;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .overlay h1 {
+            color: #fbc531; /* Kenma Blonde/Gold */
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6);
+        }
+
+        .overlay button {
+            padding: 12px 30px;
+            border: 2px solid #fbc531;
+            background: #b21e29; /* Nekoma Red */
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.3s;
+            box-shadow: 0px 4px 15px rgba(0,0,0,0.4);
+        }
+
+        .overlay button:hover {
+            transform: scale(1.05);
+            background: #fbc531;
+            color: #1e272e;
+        }
+
+        /* Card Container (Centered) */
+        .card-container { 
+            width: 600px; 
+            height: 350px; 
+            perspective: 1000px;
+            z-index: 5;
+        }
+
+        .card { 
+            width: 100%; 
+            height: 100%; 
+            position: relative;
+            transform-style: preserve-3d; 
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            cursor: pointer;
+        }
+
+        .card.flipped { 
+            transform: rotateY(180deg); 
+        }
+
+        .front, .back { 
+            position: absolute; 
+            width: 100%; 
+            height: 100%; 
+            backface-visibility: hidden; 
+            border-radius: 15px;
+            box-shadow: 0px 10px 30px rgba(0,0,0,0.5);
+        }
+
+        /* Front Design (Nekoma Red/Black/Gold Theme) */
+        .front { 
+            background: linear-gradient(135deg, #b21e29, #1e272e);
+            color: #fbc531; 
+            font-size: 26px;
+            font-weight: bold;
+            display: flex; 
+            flex-direction: column;
+            align-items: center; 
+            justify-content: center;
+            border: 3px solid #fbc531;
+            text-shadow: 1px 1px 5px rgba(0,0,0,0.5);
+        }
+        
+        .front .tap-hint {
+            font-size: 14px;
+            color: #ffffff;
+            margin-top: 15px;
+            opacity: 0.8;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Back Design */
+        .back { 
+            background: rgba(255, 255, 255, 0.98); 
+            transform: rotateY(180deg); 
+            padding: 25px; 
+            box-sizing: border-box; 
+            display: flex;
+            border: 3px solid #b21e29;
+        }
+
+        .left { 
+            width: 50%; 
+            padding: 10px; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .left h2 {
+            color: #b21e29;
+            margin-top: 0;
+            font-size: 22px;
+        }
+
+        .left p {
+            color: #2f3542;
+            line-height: 1.5;
+            font-size: 15px;
+        }
+
+        /* Right Side Container for 2 Images & Audio */
+        .right { 
+            width: 50%; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 12px; 
+            align-items: center; 
+            justify-content: center;
+        }
+
+        /* Two Images Layout wrapper */
+        .card-images {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .card-images img { 
+            width: 50%; /* Dono images barabar space leingi */
+            height: 150px; 
+            object-fit: cover; 
+            border-radius: 10px; 
+            border: 2px solid #1e272e;
+        }
+
+        /* Audio Element Styling */
+        .audio-player {
+            width: 100%;
+        }
+
+        /* Balloon Animation Containers */
+        .balloon-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .balloon {
+            position: absolute;
+            bottom: -100px;
+            width: 40px;
+            height: 50px;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            animation: floatUp 8s linear infinite;
+            opacity: 0.7;
+        }
+
+        .balloon::after {
+            content: "";
+            position: absolute;
+            bottom: -8px;
+            left: 18px;
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+        }
+
+        /* Customizing Balloon Colors dynamically */
+        .balloon:nth-child(1) { left: 10%; background: #b21e29; animation-duration: 7s; }
+        .balloon:nth-child(1)::after { border-bottom: 8px solid #b21e29; }
+        
+        .balloon:nth-child(2) { left: 25%; background: #fbc531; animation-duration: 9s; animation-delay: 2s; }
+        .balloon:nth-child(2)::after { border-bottom: 8px solid #fbc531; }
+
+        .balloon:nth-child(3) { left: 50%; background: #2f3542; animation-duration: 6s; animation-delay: 1s; }
+        .balloon:nth-child(3)::after { border-bottom: 8px solid #2f3542; }
+
+        .balloon:nth-child(4) { left: 75%; background: #b21e29; animation-duration: 10s; animation-delay: 3s; }
+        .balloon:nth-child(4)::after { border-bottom: 8px solid #b21e29; }
+
+        .balloon:nth-child(5) { left: 85%; background: #fbc531; animation-duration: 8s; animation-delay: 0.5s; }
+        .balloon:nth-child(5)::after { border-bottom: 8px solid #fbc531; }
+
+        /* Keyframes & Animations */
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.7; }
+            100% {
+                transform: translateY(-110vh) rotate(20deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.7; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.7; }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 650px) {
+            .card-container { 
+                width: 90%; 
+                height: auto; 
+                min-height: 550px;
+            }
+
+            .card {
+                height: 100%;
+            }
+
+            .back { 
+                flex-direction: column; 
+                align-items: center;
+                gap: 15px;
+                padding: 15px;
+            }
+
+            .left, .right { 
+                width: 100%; 
+                text-align: center;
+                padding: 0;
+            }
+
+            .card-images img {
+                height: 120px; /* Mobile par thodi choti height taake handle ho sakay */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" src="birthday.mp3" loop></audio>
+
+    <div class="overlay" id="intro-overlay">
+        <h1>Filza Rotate you screen baby here is surprise for you</h1>
+        <button onclick="startExperience()">Let's Go</button>
+    </div>
+
+    <div class="balloon-container">
+        <div class="balloon"></div>
+        <div class="balloon"></div>
+        <div class="balloon"></div>
+        <div class="balloon"></div>
+        <div class="balloon"></div>
+    </div>
+
+    <div class="card-container">
+        <div class="card" id="msg-card" onclick="toggleFlip()">
+            
+            <div class="front">
+                <div>Happy Birthday</div>
+                <div class="tap-hint">Tap to Open Message</div>
+            </div>
+
+            <div class="back">
+                <div class="left">
+                    <h2>Happy Birthday</h2>
+                    <p> Happy birthday dost you are best part of my life tumhara sath jo time school ka woh or bh best hojata tha you are my bestest friend thankyou hamesha mujha support krna ka kiya bina judge kiya mera rona sunna ka liya I love you bro</p>
+                </div>
+                <div class="right">
+                    <div class="card-images">
+                        <img src="image1.png" alt="Image 1">
+                        <img src="image2.jpeg" alt="Image 2"> </div>
+                    <audio class="audio-player" controls src="birthday.mp3"></audio>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function startExperience() {
+            const overlay = document.getElementById('intro-overlay');
+            const music = document.getElementById('bg-music');
+            
+            overlay.style.opacity = '0';
+            overlay.style.visibility = 'hidden';
+            
+            music.play().catch(error => {
+                console.log("Autoplay blocked block handling: ", error);
+            });
+        }
+
+        // Card tap handling logic
+        function toggleFlip() {
+            const card = document.getElementById('msg-card');
+            card.classList.toggle('flipped');
+            function flip() {
+            const music = document.getElementById('music');
+            card.classList.toggle('flipped');
+            if(card.classList.contains('flipped')) music.play();
+            else music.pause();
+        }
+        }
+    </script>
+</body>
+</html>
